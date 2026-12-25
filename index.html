@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thi thử Xã hội học đại cương</title>
+<style>
+:root{color-scheme:light;--bg:#eef0ff;--card:#fff;--ink:#2b2d52;--soft:#6c6f93;--line:#d9dbf5;--main:#6a5fd6;--pink:#ffd9e8;--ok:#d5f5e3;--okb:#2e9e67;--no:#ffe0e0;--nob:#d24b5a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191a2b;--card:#24263d;--ink:#ecedfb;--soft:#a9abc9;--line:#3a3d5e;--main:#a79dff;--pink:#4a2f45;--ok:#1e4434;--okb:#5fd39a;--no:#4d2831;--nob:#ff8b98}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:auto;padding:0 14px 40px}
+h1{font-size:1.5rem;margin:20px 0 8px}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.stat{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.track{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--main);transition:width .3s}
+.q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.q p{margin:0 0 12px;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;background:transparent;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.opt:enabled:hover,.opt:focus-visible{border-color:var(--main)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);border-color:var(--okb)}
+.opt.wrong{background:var(--no);border-color:var(--nob)}
+.fb{margin-top:10px;font-weight:700}
+#end{background:var(--pink);border-radius:16px;padding:20px;text-align:center;font-size:1.15rem;font-weight:700}
+.again{background:var(--card);border:2px solid var(--main);border-radius:99px;padding:8px 22px;font-weight:700;margin-top:12px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.modes button{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600}
+.modes button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:var(--bg)}
+.modes button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Thi thử Xã hội học đại cương</h1>
+<div class="modes"><button id="m-all"></button><button id="m-20">Ngẫu nhiên 20 câu</button><button id="m-wrong"></button></div>
+<div class="bar"><div class="stat"><span id="done"></span><span id="score"></span></div><div class="track"><div id="fill"></div></div></div>
+<div id="list"></div>
+<div id="end" hidden><div id="result"></div><button class="again" id="again">Làm đề mới</button></div>
+</div>
+<script>
+// [câu hỏi, [a,b,c,d], vị trí đáp án đúng]
+const DATA=[
+["Căn cứ vào phạm vi, quy mô của cấp độ nghiên cứu có thể chia xã hội học thành:",["Xã hội học đại cương và xã hội học chuyên biệt","Xã hội học lý thuyết và xã hội học thực nghiệm","Xã hội học vĩ mô và xã hội học vi mô","Xã hội học truyền thống và xã hội học hiện đại"],2],
+["Theo quan niệm của Auguste Comte, “mặt tĩnh” mà xã hội học nghiên cứu là gì?",["Thành phần xã hội, cấu trúc xã hội","Hiện tượng xã hội, biến đổi xã hội","Quá trình xã hội và biến đổi xã hội","Tổ chức xã hội và hành vi lệch chuẩn"],0],
+["Theo Auguste Comte, xã hội học nghiên cứu đối tượng nào?",["Hiện tượng siêu nhiên","Quy luật của hiện tượng xã hội","Kinh tế chính trị","Triết học thực chứng"],1],
+["Theo quan niệm của Auguste Comte, “mặt động” mà xã hội học nghiên cứu là gì?",["Vai trò xã hội và vị thế xã hội","Tổ chức xã hội và nhóm xã hội","Quá trình xã hội và sự biến đổi xã hội","Cấu trúc xã hội và thiết chế xã hội"],2],
+["Xã hội học có mấy chức năng? Là những chức năng nào?",["03 chức năng: Nhận thức, Thực tiễn, Tư tưởng","02 chức năng: Nhận thức và Thực tiễn","04 chức năng: Dự báo, Đánh giá, Đề xuất, Tư tưởng","05 chức năng: Nhận thức, Thực tiễn, Tư tưởng, Giám sát, Ứng dụng"],0],
+["Chức năng nhận thức của xã hội học là gì?",["Cung cấp tri thức khoa học về tiến hóa loài người","Cung cấp tri thức khoa học về bản chất của hiện thực xã hội và con người","Xây dựng và phát triển các hệ thống khái niệm, các phạm trù lý thuyết","Phân tích các hiện tượng siêu hình và tôn giáo trong xã hội"],1],
+["Chức năng nhận thức trả lời cho câu hỏi nào sau đây?",["Con người có quá trình phát triển thế nào? Xã hội loài người bắt nguồn từ đâu?...","Trật tự xã hội là gì? Cái gì gắn kết các cá nhân với nhau thành xã hội? Cấu trúc của xã hội là gì?","Xã hội loài người có đặc điểm gì?","Các mô hình kinh tế - xã hội nào phổ biến nhất?"],1],
+["Chức năng “cầu nối” nằm trong nhóm chức năng nào sau đây?",["Chức năng nhận thức","Chức năng thực tiễn","Chức năng tư tưởng","Chức năng giám sát"],1],
+["Chức năng thực tiễn của xã hội học được thể hiện ở đặc điểm nào sau đây?",["Đưa ra các dự báo khoa học làm sáng tỏ các triển vọng phát triển của quá trình xã hội","Giúp cho các nhà quản lý xã hội xác định được mục tiêu và hoạch định chính sách hiệu quả","Gợi mở suy nghĩ về cách giải quyết các vấn đề xã hội","Tất cả các đáp án trên"],3],
+["Chức năng thực tiễn của xã hội học bao gồm những chức năng nhỏ nào?",["Chức năng cầu nối, chức năng đánh giá","Chức năng dự báo","Chức năng kiến nghị","Tất cả các đáp án trên đều đúng"],3],
+["Chức năng nào giúp xã hội học cung cấp thông tin từ thực tiễn xã hội đến các nhà lãnh đạo?",["Chức năng nhận thức","Chức năng cầu nối","Chức năng dự báo","Chức năng tư tưởng"],1],
+["Nhiệm vụ của chức năng “Dự báo khoa học” là gì?",["Dự đoán hành vi của con người trong tương lai","Dự đoán xu hướng phát triển các loại hành vi xã hội của con người","Làm sáng tỏ triển vọng phát triển của các quá trình xã hội","Tất cả các phương án trên đều đúng"],3],
+["Ý nghĩa của chức năng đánh giá là gì?",["Làm rõ mối quan hệ của con người và xã hội","Đề xuất phương án giải quyết vấn đề xã hội","Góp phần vào việc hoàn thiện công tác quản lý cho các nhà lãnh đạo","Xây dựng các mô hình lý thuyết về sự phát triển của xã hội"],2],
+["Phương pháp thực nghiệm trong xã hội học nhằm mục đích gì?", ["Kiểm chứng các giả thuyết khoa học", "Giải thích các hiện tượng tự nhiên", "Đưa ra các lý thuyết mới", "Xây dựng hệ thống chính trị"], 0],
+["Cách tiếp cận tích hợp của xã hội học kết hợp:", ["Triết học và tâm lý học", "Cách tiếp cận vi mô và vĩ mô", "Kinh tế học và chính trị học", "Văn hóa và giáo dục"], 1],
+["Sự ra đời của xã hội học gắn liền với sự phát triển của hệ thống kinh tế nào ở châu Âu?", ["Chủ nghĩa phong kiến", "Chủ nghĩa tư bản", "Chủ nghĩa xã hội", "Chủ nghĩa cộng sản"], 1],
+["Có những điều kiện nào cho sự ra đời của xã hội học?", ["Điều kiện kinh tế", "Điều kiện chính trị", "Điều kiện xã hội", "Tất cả các phương án trên"], 3],
+["Ai là người “tách” tri thức xã hội học ra khỏi triết học tư biện, kinh viện, giáo điều?", ["A. Comte", "E. Durkheim", "H. Spencer", "M. Weber"], 0],
+["Quy luật ba giai đoạn của A. Comte bao gồm:", ["Cổ đại - Trung đại - Hiện đại", "Thần học - Siêu hình - Thực chứng", "Nô lệ - Phong kiến - Tư bản", "Nguyên thủy - Văn minh - Hiện đại"], 1],
+["Theo Auguste Comte, xã hội học gồm hai bộ phận chính nào?", ["Tĩnh học xã hội và động học xã hội", "Xã hội học đại cương và xã hội học ứng dụng", "Xã hội học truyền thống và xã hội học hiện đại", "Xã hội học lý thuyết và xã hội học thực tiễn"], 0],
+["Theo Auguste Comte, động học xã hội là lĩnh vực nghiên cứu về:", ["Thành phần và cấu trúc xã hội", "Quy luật của sự biến đổi xã hội", "Trật tự xã hội và các nhóm xã hội", "Các yếu tố tĩnh của xã hội"], 1],
+["Trong “quy luật ba giai đoạn” của Comte, giai đoạn thần học tương ứng với kiểu xã hội nào?", ["Xã hội phong kiến", "Xã hội chiếm hữu nô lệ", "Xã hội tư bản chủ nghĩa", "Xã hội xã hội chủ nghĩa"], 1],
+["Tĩnh học xã hội, theo Comte, nghiên cứu về vấn đề gì?", ["Biến đổi xã hội và các quá trình xã hội", "Sự xung đột giữa các nhóm xã hội", "Cấu trúc và sự ổn định của xã hội", "Lịch sử và sự phát triển xã hội"], 2],
+["Phương pháp khách quan trong nghiên cứu xã hội học theo quan điểm của A. Comte?", ["So sánh", "Diễn dịch", "Quan sát", "Tất cả các phương án trên"], 3],
+["Theo quan điểm của A. Comte, động học xã hội trả lời cho câu hỏi nghiên cứu nào sau đây?", ["Lịch sử xã hội trải qua các giai đoạn nào?", "Xã hội biến đổi như thế nào?", "Cái gì làm cho xã hội biến đổi?", "Tất cả các đáp án trên"], 3],
+["Ai là người đưa ra quy luật về “ba giai đoạn” trong sự phát triển tư duy của nhân loại?", ["Emile Durkheim", "Max Weber", "Auguste Comte", "Karl Marx"], 2],
+["Theo A. Comte, giai đoạn nào của xã hội tương ứng với nhận thức thần bí và niềm tin vào các thế lực siêu nhiên?", ["Giai đoạn thực chứng", "Giai đoạn thần học", "Giai đoạn siêu hình", "Giai đoạn duy lý"], 1],
+["Auguste Comte gọi xã hội học bằng một cái tên nào khác?", ["Sinh học xã hội", "Tâm lý học xã hội", "Triết học", "Vật lý học xã hội"], 3],
+["Ai là người quan niệm xã hội học là khoa học nghiên cứu mối quan hệ giữa con người và xã hội?", ["Auguste Comte", "Herbert Spencer", "Karl Marx", "Emile Durkheim"], 2],
+["Ai là người quan niệm xã hội như là cơ thể siêu hữu cơ?", ["Auguste Comte", "Herbert Spencer", "Karl Marx", "Emile Durkheim"], 1],
+["Nguyên lý cơ bản nhất trong xã hội học của H. Spencer là:", ["Nguyên lý tiến hóa", "Nguyên lý di truyền", "Nguyên lý tạo hóa", "Tất cả đều sai"], 0],
+["Theo Spencer, cơ chế tổ chức mang tính ít tập trung và ít độc đoán là đặc điểm của:", ["Xã hội công nghiệp", "Xã hội nông nghiệp", "Xã hội quân sự", "Cả ba đáp án trên"], 0],
+["Theo H. Spencer, phát biểu nào sau đây đúng về mô hình xã hội quân sự?", ["Có cơ chế tổ chức, điều chỉnh mang tính tập trung, độc đoán cao", "Mức độ kiểm soát của nhà nước và chính quyền trung ương đối với các cá nhân và các tổ chức xã hội chặt chẽ", "Chế độ phân phối diễn ra theo chiều dọc, mang tính tập trung cao", "Tất cả các phương án trên"], 3],
+["Ai là người quan niệm xã hội học là khoa học nghiên cứu các sự kiện xã hội?", ["Auguste Comte", "Herbert Spencer", "Karl Marx", "Emile Durkheim"], 3],
+["Theo quan điểm của E. Durkheim, đặc trưng cơ bản của các sự kiện xã hội là:", ["Sự kiện xã hội phải là những gì ở bên ngoài cá nhân", "Các sự kiện xã hội bao giờ cũng là chung đối với nhiều cá nhân", "Các sự kiện xã hội bao giờ cũng có sức mạnh kiểm soát, hạn chế, cưỡng chế hành động và hành vi của cá nhân", "Tất cả phương án trên đều đúng"], 3],
+["Ai là nhà xã hội học đã nêu ra khái niệm đoàn kết xã hội?", ["Auguste Comte", "Herbert Spencer", "Karl Marx", "Emile Durkheim"], 3],
+["Theo quan điểm của E. Durkheim, kiểu đoàn kết xã hội nào dựa trên những mối liên hệ tương tác giữa các cá nhân với các bộ phận cấu thành nên xã hội?", ["Đoàn kết hữu cơ", "Đoàn kết cơ học (cơ giới)", "Đoàn kết các bộ phận", "Tất cả các đáp án trên đều đúng"], 0],
+["Trong tác phẩm nghiên cứu về sự tự tử (Le Suicide), Emile Durkheim cho rằng:", ["Việc tự tử của cá nhân chỉ thuần túy là vấn đề cá nhân", "Việc tự tử của cá nhân vừa là vấn đề riêng tư, vừa mang tính xã hội", "Việc tự tử xuất phát từ sự ức chế của hệ thần kinh", "Tất cả các phương án trên đều đúng"], 1],
+["Xã hội học xuất hiện lần đầu tiên ở đâu?", ["Anh", "Mỹ", "Pháp", "Đức"], 2],
+["Sự ra đời của xã hội học là do:", ["Nhu cầu nhận thức xã hội", "Nhu cầu của hoạt động thực tiễn", "Nhu cầu của sự phát triển xã hội", "Tất cả các phương án trên"], 3],
+["Xã hội học phát triển ở Việt Nam vào giai đoạn nào?", ["Đầu thế kỷ XVIII", "Nửa sau thế kỷ XIX", "Cuối thế kỷ XX", "Đầu thế kỷ XXI"], 2],
+["Thuật ngữ xã hội học được Auguste Comte sử dụng lần đầu tiên vào năm nào?", ["1892", "1838", "1893", "1939"], 1],
+["Cách tiếp cận nào cho rằng xã hội học là khoa học nghiên cứu các “hệ thống xã hội, cơ cấu xã hội”?", ["Vĩ mô", "Vi mô", "Tích hợp", "Tất cả các phương án trên"], 0],
+["Cách tiếp cận nào cho rằng xã hội học là khoa học nghiên cứu các “hành vi xã hội, hành động xã hội”?", ["Vĩ mô", "Vi mô", "Tích hợp", "Tất cả các phương án trên"], 1],
+["Vì sao nói xã hội học là một khoa học?", ["Vì xã hội học nghiên cứu về con người và xã hội", "Vì xã hội học có lịch sử phát triển, có đối tượng, có phương pháp nghiên cứu riêng", "Vì xã hội học nghiên cứu các hiện tượng xã hội", "Vì xã hội học đưa ra các giải pháp xã hội"], 1],
+["Một trong những nhiệm vụ quan trọng của xã hội học là:", ["Dự báo và điều chỉnh hành vi xã hội dựa trên tri thức khoa học", "Tập trung vào các hiện tượng tự nhiên", "Chỉ nghiên cứu hành vi cá nhân, không xem xét xã hội", "Chỉ nghiên cứu ứng dụng"], 0],
+["Đối tượng nghiên cứu của xã hội học là:", ["Nghiên cứu những hình thức và mức độ biểu hiện của các hiện tượng xã hội, các quá trình xã hội", "Nghiên cứu những nguyên nhân, động cơ của hành động xã hội, những biến đổi xã hội", "Chỉ ra đặc trưng, xu hướng của những quá trình xã hội, từ đó đưa ra dự báo xã hội", "Tất cả các đáp án trên đều đúng"], 3],
+["Căn cứ vào mục đích và cách thức nghiên cứu, có thể chia xã hội học thành:", ["Xã hội học đại cương và xã hội học chuyên biệt", "Xã hội học lý thuyết và xã hội học thực nghiệm", "Xã hội học vĩ mô và xã hội học vi mô", "Xã hội học truyền thống và xã hội học hiện đại"], 1],
+["Dựa vào mức độ trừu tượng, khái quát của tri thức xã hội học, có thể chia xã hội học thành:", ["Xã hội học đại cương và xã hội học chuyên biệt", "Xã hội học lý thuyết và xã hội học thực nghiệm", "Xã hội học vĩ mô và xã hội học vi mô", "Xã hội học truyền thống và xã hội học hiện đại"], 0],
+["Theo E. Durkheim, hình thức phân công lao động nào góp phần tạo ra và củng cố đoàn kết xã hội?", ["Phân công lao động cơ học", "Phân công lao động theo sở thích cá nhân", "Phân công lao động hữu cơ", "Phân công lao động tự do"], 2],
+["Theo E. Durkheim, hình thức phân công lao động nào gây rối loạn hoặc cản trở sự đoàn kết xã hội?", ["Phân công lao động bất bình thường", "Phân công lao động theo sở thích cá nhân", "Phân công lao động tự do", "Phân công lao động theo truyền thống"], 0],
+["Phân công lao động cưỡng bức được hiểu là gì?", ["Phân công theo nhu cầu và năng lực của cá nhân", "Phân công theo sở thích của cá nhân", "Phân công bất chấp nhu cầu và năng lực của cá nhân", "Phân công dựa trên nguyên tắc tự do lựa chọn"], 2],
+["Max Weber gọi xã hội học là khoa học về:", ["Sự kiện xã hội", "Hành động xã hội", "Lịch sử xã hội", "Cơ cấu xã hội"], 1],
+["Phương pháp nào của Max Weber yêu cầu nhà nghiên cứu đặt mình vào vị trí người đang hành động để hiểu động cơ bên trong?", ["Phương pháp thực nghiệm", "Phương pháp phân tích", "Phương pháp thông hiểu", "Phương pháp loại hình lý tưởng"], 2],
+["Phương pháp đòi hỏi phải quan sát, phân tích để khái quát hóa đặc điểm, tính chất của hiện tượng, quá trình hay một hành động xã hội là phương pháp nào sau đây?", ["Phương pháp quan sát", "Phương pháp tổng hợp", "Phương pháp phân tích", "Tất cả các phương pháp trên đều đúng"], 3],
+["Theo Max Weber, loại hành động cảm tính bộc phát của chủ thể hành động gây ra, có tính tự phát, chưa có sự cân nhắc, xem xét, phân tích mối quan hệ giữa công cụ, phương tiện và mục đích hành động là:", ["Hành động theo cảm xúc", "Hành động truyền thống", "Hành động hợp lý hướng tới giá trị", "Hành động duy lý hướng tới mục đích"], 0],
+["Theo M. Weber, loại hành động theo phong tục tập quán đã được thừa nhận trong xã hội là:", ["Hành động theo cảm xúc", "Hành động truyền thống", "Hành động hợp lý hướng tới giá trị", "Hành động duy lý hướng tới mục đích"], 1],
+["Theo M. Weber, loại hành động mà chủ thể hành động phải có sự tính toán, cân nhắc, quyết định mục đích, lựa chọn công cụ, phương tiện sao cho hiệu quả nhất là:", ["Hành động theo cảm xúc", "Hành động truyền thống", "Hành động hợp lý hướng tới giá trị", "Hành động duy lý hướng tới mục đích"], 3],
+["Theo M. Weber, loại hành động có tính định hướng, có sự cân nhắc của chủ thể về việc giá trị mà hành động đó mang lại cho bản thân có phù hợp với địa vị, tôn giáo, đạo đức, niềm tin hay không là:", ["Hành động theo cảm xúc", "Hành động truyền thống", "Hành động hợp lý hướng tới giá trị", "Hành động duy lý hướng tới mục đích"], 2],
+["Theo Max Weber, sự phân tầng xã hội dựa trên những khía cạnh nào sau đây?", ["Kinh tế", "Uy tín xã hội", "Vị thế xã hội", "Tất cả các phương án trên"], 3],
+["Khái niệm cơ cấu xã hội có vai trò như thế nào trong xã hội học?", ["Là khái niệm phụ trợ cho xã hội học chuyên biệt", "Là khái niệm then chốt và có vai trò quan trọng", "Là khái niệm ít được nhắc đến", "Là khái niệm chỉ áp dụng trong xã hội học đại cương"], 1],
+["Theo G.V. Oxipov, cơ cấu xã hội có mối quan hệ như thế nào với hệ thống xã hội?", ["Cơ cấu xã hội là bộ phận của hệ thống xã hội", "Hoàn toàn tách biệt", "Cơ cấu xã hội là một khái niệm độc lập với hệ thống xã hội", "Không có mối liên hệ nào"], 0]
+];
+const $=id=>document.getElementById(id);
+let done=0,score=0,total=0,mode="all";
+const wrong=new Set(); // câu sai chưa làm đúng lại
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function update(){
+  $("m-all").textContent=`Toàn bộ ${DATA.length} câu`;
+  $("m-wrong").textContent=`Làm lại câu sai (${wrong.size})`;
+  $("m-wrong").disabled=!wrong.size;
+  ["all","20","wrong"].forEach(m=>$("m-"+m).setAttribute("aria-pressed",m===mode));
+  $("done").textContent=`Đã làm ${done}/${total}`;
+  $("score").textContent=`Đúng ${score}`;
+  $("fill").style.width=done/total*100+"%";
+  if(done===total){$("end").hidden=false;$("result").textContent=`Bạn đúng ${score}/${total} câu, đạt ${(score/total*10).toFixed(1)}/10 điểm`}
+}
+function start(m=mode){
+  if(m==="wrong"&&!wrong.size)m="all";
+  mode=m;
+  let pool=shuffle(m==="wrong"?[...wrong]:[...DATA]);
+  if(m==="20")pool=pool.slice(0,20);
+  total=pool.length;
+  done=0;score=0;$("list").innerHTML="";$("end").hidden=true;
+  pool.forEach((item,n)=>{
+    const [text,opts,ans]=item;
+    const card=document.createElement("div");card.className="q";
+    const p=document.createElement("p");p.textContent=`Câu ${n+1}. ${text}`;card.append(p);
+    const all=opts.map((t,i)=>({t,ok:i===ans}));
+    // "Tất cả..." luôn nằm cuối để câu chữ "trên" vẫn đúng
+    const fixed=o=>/^(Tất cả|Cả ba)/.test(o.t);
+    const last=all.filter(fixed);
+    const list=shuffle(all.filter(o=>!fixed(o))).concat(last);
+    const btns=list.map((o,i)=>{
+      const b=document.createElement("button");b.className="opt";b.textContent=`${"ABCD"[i]}. ${o.t}`;card.append(b);return b});
+    btns.forEach((b,i)=>b.onclick=()=>{
+      btns.forEach((x,k)=>{x.disabled=true;if(list[k].ok)x.classList.add("right")});
+      const f=document.createElement("div");f.className="fb";
+      if(list[i].ok){score++;wrong.delete(item);f.textContent="✅ Chính xác"}
+      else{wrong.add(item);b.classList.add("wrong");f.textContent=`❌ Chưa đúng. Đáp án: ${"ABCD"[list.findIndex(o=>o.ok)]}`}
+      card.append(f);done++;update();
+    });
+    $("list").append(card);
+  });
+  update();
+}
+$("again").onclick=()=>{start();scrollTo(0,0)};
+["all","20","wrong"].forEach(m=>$("m-"+m).onclick=()=>{start(m);scrollTo(0,0)});
+start();
+</script>
+</body>
+</html>
